@@ -1,43 +1,8 @@
-# agents/literature_search.py
-"""
-Literature Search Agent - Agent 2
-
-Uloga: Pretražuje Arxiv za relevantne naučne radove.
-
-Input:
-    - search_query: optimizovan upit za pretragu
-    - max_results: maksimalan broj radova (default: 5)
-    - _attempt_count: broj pokušaja (za retry logiku)
-
-Output:
-    - papers: lista pronađenih radova sa metadatama
-    - paper_count: broj pronađenih radova
-    - search_successful: da/ne
-    - search_quality: ocena kvaliteta rezultata
-
-Next agents:
-    - paper_analysis: ako je našao 3+ relevantna rada
-    - literature_search: ako treba poboljšati pretragu (retry)
-    - synthesis: ako nema rezultata nakon pokušaja
-
-Tools:
-    - arxiv_search: pretraga Arxiv baze podataka
-"""
-
 from agent import Agent
 from llama import OllamaLLM
 
 
 def create_literature_search(llm: OllamaLLM) -> Agent:
-    """
-    Kreira Literature Search agenta.
-
-    Args:
-        llm: Deljeni LLM instance
-
-    Returns:
-        Agent instanca sa arxiv_search alatom
-    """
 
     system_prompt = """Search Arxiv. ALWAYS call arxiv_search tool. Respond ONLY with JSON!
 
@@ -48,7 +13,7 @@ def create_literature_search(llm: OllamaLLM) -> Agent:
 
     Then set:
 if papers_count >0 :
-    parsed["next_agent"] = "paper_analysis"  # ← Direktno na synthesis!
+    parsed["next_agent"] = "paper_analysis"
 else:
     parsed["next_agent"] = "synthesis"
 

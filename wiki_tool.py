@@ -38,13 +38,13 @@ def wiki_summary(topic: str) -> Dict:
         if not extract:
             return {"ok": False, "status": "NO_RESULTS", "data": None}
 
-        # Truncate long extracts
+
         extract = extract[:600] + "..." if len(extract) > 600 else extract
 
-        # Get page URL reliably
+
         page_url = data.get("content_urls", {}).get("desktop", {}).get("page", "")
         if not page_url:
-            # Fallback: construct from title
+
             page_url = f"https://en.wikipedia.org/wiki/{quote(title, safe='')}"
 
         return {

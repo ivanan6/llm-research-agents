@@ -1,45 +1,13 @@
-# main.py
-"""
-Research Assistant - Main Entry Point
-
-Multi-agent sistem za naučno istraživanje.
-
-Korišćenje:
-    python main.py                    # Demo mod sa primerima
-    python main.py --interactive      # Interaktivni mod
-    python main.py --query "pitanje"  # Single query
-
-Autori: [Vaša imena]
-Tim: [Ime tima]
-"""
-
 import sys
 import argparse
+
+from pdf_export import export_result_to_pdf
 from system import AgentSystem
 from llama import OllamaLLM
 
 
-# def print_banner():
-#     banner = """
-# ╔══════════════════════════════════════════════════════════════════╗
-# ║                                                                  ║
-# ║        🔬 INTELLIGENT RESEARCH ASSISTANT 🔬                      ║
-# ║                                                                  ║
-# ║        Multi-Agent System for Scientific Research                ║
-# ║                                                                  ║
-# ╚══════════════════════════════════════════════════════════════════╝
-# """
-#     print(banner)
-
-
 def print_result(result: dict, show_summary: bool = True):
-    """
-    Prikazuje rezultat izvršavanja sistema.
 
-    Args:
-        result: Result dictionary od system.run()
-        show_summary: Da li prikazati kompletan summary
-    """
     print("\n" + "-" * 70)
     print("result:")
     print("-" * 70)
@@ -51,9 +19,17 @@ def print_result(result: dict, show_summary: bool = True):
     if not result['success']:
         print(f"\nerror: {result.get('error')}")
         return
+    # Optionally save the report as a PDF
+    if result.get('success'):
+        save_pdf = input("\n💾 Save as PDF? (y/n): ").strip().lower()
+        if save_pdf == 'y':
+            try:
+                pdf_path = export_result_to_pdf(result)
+                print(f"pdf saved: {pdf_path}")
+            except Exception as e:
+                print(f"pdf failed to create: {str(e)}")
 
     final_output = result.get('final_output', {})
-    print(final_output.keys())
     if final_output.get('error'):
         print("\n" + "=" * 70)
         print(final_output['error'])
@@ -67,27 +43,22 @@ def print_result(result: dict, show_summary: bool = True):
         print("-" * 70)
         print(final_output['summary'])
         print("\n" + "=" * 70)
-        # print("USAOOOOOOOOOOOOOOOO")
-        print(final_output.keys())
-        # Metadata
         if final_output.get('papers'):
+            print("\n" + "-" * 70)
+            print("papers: ")
+            print("-" * 70)
 
-            if final_output.get('papers'):
-                print("\n" + "-" * 70)
-                print("papers: ")
-                print("-" * 70)
+            for i, p in enumerate(final_output['papers'], 1):
+                title = p.get("title", "Untitled")
+                link = p.get("link", "") or p.get("pdf_url", "")
+                short = p.get("short_content", "") or p.get("snippet", "")
 
-                for i, p in enumerate(final_output['papers'], 1):
-                    title = p.get("title", "Untitled")
-                    link = p.get("link", "") or p.get("pdf_url", "")
-                    short = p.get("short_content", "") or p.get("snippet", "")
-
-                    print(f"{i}. {title}")
-                    if link:
-                        print(f"   Link: {link}")
-                    if short:
-                        print(f"   {short}")
-                    print()
+                print(f"{i}. {title}")
+                if link:
+                    print(f"   Link: {link}")
+                if short:
+                    print(f"   {short}")
+                print()
 
             if final_output.get("cross_paper_insights"):
                 print("\n" + "-" * 70)
@@ -140,12 +111,6 @@ def interactive_mode():
 
         print_result(result, show_summary=True)
 
-        # Ponudi čuvanje
-        # save = input("\nSave this conversation? (y/n): ").strip().lower()
-        # if save == 'y':
-        #     filename = f"conversation_{conversation_count}.json"
-        #     system.save_conversation(filename)
-
         print("\nAsk follow-up questions or type 'reset' to start fresh")
         reset_choice = input("start fresh conversation? (y/n): ").strip().lower()
         if reset_choice == 'y':
@@ -154,32 +119,28 @@ def interactive_mode():
 
 
 def main():
-    # Argument parser
+
     parser = argparse.ArgumentParser(
         description="Intelligent Research Assistant - Multi-agent system",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python main.py                          # Run demo mode
-  python main.py --interactive            # Interactive mode
+  python main.py                          # Interactive mode
         """
     )
 
     parser.add_argument(
         '--interactive', '-i',
         action='store_true',
-        help='Run in interactive mode'
+        help='Run in interactive mode (default)'
     )
 
     args = parser.parse_args()
     try:
-
-        if args.interactive:
-            # Interaktivni mod
-            interactive_mode()
+        interactive_mode()
 
     except KeyboardInterrupt:
-        print("\n\ninterruped by user.")
+        print("\n\ninterrupted by user.")
         sys.exit(0)
 
     except Exception as e:

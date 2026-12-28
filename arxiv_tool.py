@@ -1,6 +1,6 @@
 import requests
 import xml.etree.ElementTree as ET
-from typing import List, Dict, Optional
+from typing import Dict
 
 ARXIV_API = "http://export.arxiv.org/api/query"
 
@@ -19,9 +19,7 @@ ARXIV_TOOL_SCHEMA = {
 
 
 def arxiv_search(query: str, max_results: int = 5) -> Dict:
-    """
-    Vraća listu radova: title, id, authors, summary, published
-    """
+
     try:
         params = {
             "search_query": f"all:{query}",

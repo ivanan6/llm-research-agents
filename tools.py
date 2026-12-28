@@ -13,17 +13,7 @@ TOOL_SCHEMAS = [
 
 
 def execute_tool(tool_name: str, arguments: dict) -> dict:
-    """
-    Poziva alat po imenu sa argumentima.
 
-    Args:
-        tool_name: ime alata ("arxiv_search", "wiki_summary", itd.)
-        arguments: dict sa argumentima za alat
-
-    Returns:
-        Rezultat od alata ili error
-    """
-    # Proveri da li alat postoji
     if tool_name not in TOOL_FUNCTIONS:
         return {
             "ok": False,
@@ -32,13 +22,13 @@ def execute_tool(tool_name: str, arguments: dict) -> dict:
             "data": None
         }
 
-    # Pozovi alat
+
     try:
         tool_function = TOOL_FUNCTIONS[tool_name]
         result = tool_function(**arguments)
         return result
     except TypeError as e:
-        # Pogrešni argumenti
+
         return {
             "ok": False,
             "status": "INVALID_ARGUMENTS",
@@ -46,7 +36,7 @@ def execute_tool(tool_name: str, arguments: dict) -> dict:
             "data": None
         }
     except Exception as e:
-        # Neki drugi error
+
         return {
             "ok": False,
             "status": "EXECUTION_ERROR",
@@ -56,22 +46,12 @@ def execute_tool(tool_name: str, arguments: dict) -> dict:
 
 
 def format_tools_for_prompt(tool_names: list = None) -> str:
-    """
-    Formatira tool schemas za prompt.
 
-    Args:
-        tool_names: lista imena alata koje agent može da koristi (None = svi)
-
-    Returns:
-        Formatiran string za prompt
-    """
     import json
 
-    # Ako nije specificirano, uzmi sve
     if tool_names is None:
         schemas_to_use = TOOL_SCHEMAS
     else:
-        # Filtriraj samo tražene
         schemas_to_use = [s for s in TOOL_SCHEMAS if s["name"] in tool_names]
 
     formatted = []
@@ -85,7 +65,6 @@ Parameters: {json.dumps(schema['parameters'], indent=2)}
     return "\n".join(formatted)
 
 def get_tool_schema(tool_name: str) -> dict:
-    """Get schema for a specific tool."""
     for schema in TOOL_SCHEMAS:
         if schema["name"] == tool_name:
             return schema

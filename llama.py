@@ -1,6 +1,9 @@
 import requests
 
+
 class OllamaLLM:
+    """Minimal client for a local Ollama server (default model: Llama 3.2)."""
+
     def __init__(self, model: str = "llama3.2", url: str = "http://localhost:11434/api/generate"):
         self.model = model
         self.url = url
@@ -18,7 +21,4 @@ class OllamaLLM:
         r = requests.post(self.url, json=payload, timeout=120)
         r.raise_for_status()
         data = r.json()
-        print("ALOooooooooooooooooooooooooooooo")
-        print(data.get("response", ""))
-        print("ALOooooooooooooooooooooooooooooo")
         return data.get("response", "")
